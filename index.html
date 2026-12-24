@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusPress Next — 대학언론 허브+ (링크아웃 프로토타입)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Pretendard Variable"', 'Inter', '-apple-system', 'BlinkMacSystemFont', '"Apple SD Gothic Neo"', '"Noto Sans KR"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+  <div class="bg-slate-900 text-slate-200 dark:bg-slate-900/95 border-b border-slate-800 text-xs">
+    <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center gap-1 rounded bg-emerald-500/20 text-emerald-300 px-2 py-0.5 font-medium">링크아웃 전용</span>
+        <span>기사 전문을 복제·재배포하지 않고 <a href="https://campuspress.kr/" target="_blank" rel="noopener noreferrer" class="underline hover:text-white">대학언론 허브(campuspress.kr)</a> 및 원문 언론사로 연결하는 프로토타입입니다.</span>
+      </div>
+      <div class="flex items-center gap-3 text-slate-400">
+        <span>참고 데이터 기준: 2026.12.24</span>
+        <button id="openPolicyBtn" class="underline hover:text-white whitespace-nowrap">저작권·AI 고지</button>
+      </div>
+    </div>
+  </div>
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <button id="brandHomeBtn" class="flex items-center gap-2.5 text-left shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center shadow-sm font-bold text-sm">CP+</div>
+        <div class="leading-tight">
+          <div class="font-bold text-sm sm:text-base tracking-tight flex items-center gap-1.5">
+            CampusPress Next
+            <span class="hidden sm:inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">프로토타입</span>
+          </div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">대학언론 허브+ · 비교·브리핑·피드 헬스</div>
+        </div>
+      </button>
+      <nav class="hidden md:flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl" aria-label="주요 메뉴">
+        <button data-tab="feed" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap">허브 피드</button>
+        <button data-tab="digest" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap">월간 다이제스트</button>
+        <button data-tab="outlets" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap">언론사·피드 헬스</button>
+        <button data-tab="toolkit" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap">취재 툴킷·달력</button>
+      </nav>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="openReadingListBtn" class="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium transition-colors">
+          <i data-lucide="bookmark" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">읽기 목록</span>
+          <span id="readingCountBadge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold rounded-full bg-blue-600 text-white">0</span>
+        </button>
+        <button id="themeToggleBtn" aria-label="테마 전환" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+        </button>
+      </div>
+    </div>
+    <div class="md:hidden border-t border-slate-200 dark:border-slate-800 px-3 py-2 flex items-center gap-1 overflow-x-auto no-scrollbar">
+      <button data-tab="feed" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap">허브 피드</button>
+      <button data-tab="digest" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap">월간 다이제스트</button>
+      <button data-tab="outlets" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap">언론사·피드 헬스</button>
+      <button data-tab="toolkit" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap">취재 툴킷·달력</button>
+    </div>
+  </header>
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400"><span>수집 기사 (허브 기준)</span><span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px]">실측 참고</span></div>
+        <div class="mt-1.5 text-2xl font-bold tracking-tight tabular-nums">885,354<span class="text-sm font-medium text-slate-500 ml-0.5">건</span></div>
+        <div class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">campuspress.kr · 2026.12.24 10:46</div>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400"><span>연결 대학 · 매체</span><span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px]">실측 참고</span></div>
+        <div class="mt-1.5 text-2xl font-bold tracking-tight tabular-nums">232<span class="text-sm font-medium text-slate-500 mx-1">대학</span>501<span class="text-sm font-medium text-slate-500 ml-0.5">언론</span></div>
+        <div class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">충청권 39곳 (충남 14·충북 12·대전 10·세종 3)</div>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400"><span>비교 가능한 이슈 클러스터</span><span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 text-[10px]">프로토타입</span></div>
+        <div class="mt-1.5 text-2xl font-bold tracking-tight tabular-nums">5<span class="text-sm font-medium text-slate-500 ml-0.5">개 묶음</span></div>
+        <div class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">프레이밍 나란히 비교 지원</div>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400"><span>현재 필터링 기사 수</span><span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 text-[10px]">실시간</span></div>
+        <div class="mt-1.5 text-2xl font-bold tracking-tight tabular-nums" id="kpiFilteredCount">0<span class="text-sm font-medium text-slate-500 ml-0.5">건</span></div>
+        <div class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">로그인 제한 없음 · 로컬 저장</div>
+      </div>
+    </section>
+    <section id="tab-feed" class="space-y-6">
+      <div class="rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-600 text-white p-5 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-1.5 text-xs font-semibold bg-white/20 backdrop-blur px-2.5 py-1 rounded-full"><i data-lucide="map-pin" class="w-3.5 h-3.5"></i>지역 스포트라이트 · 충청권 (충북·청주·대전·충남·세종)</div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">같은 의제, 다른 캠퍼스의 시각을 나란히 비교하세요</h1>
+          <p class="text-sm text-blue-100 max-w-2xl">기존 <span class="font-semibold text-white">campuspress.kr</span>의 기사 검색·이슈 묶음(`/story/...`) 위에 권역·대학 유형 필터, 프레이밍 비교 드로어, RSS/수집 상태 점검, 로컬 읽기 목록을 결합했습니다.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="spotlightChungcheongBtn" class="px-4 py-2 rounded-xl bg-white text-blue-700 font-semibold text-sm hover:bg-blue-50 transition-colors shadow-sm">충청권 기사만 보기</button>
+          <button id="resetFiltersTopBtn" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-medium text-sm transition-colors">전체 초기화</button>
+        </div>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div class="md:col-span-5 relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="searchInput" type="text" placeholder="제목, 대학, 언론사, 프레이밍 태그 검색..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div class="md:col-span-3">
+            <select id="regionSelect" aria-label="권역 필터" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="ALL">전체 권역 (전국 16개 시·도)</option>
+              <option value="충청">★ 충청권 전체 (충북·대전·충남·세종)</option>
+              <option value="충북">충북 (청주·충주·제천 등 · 12곳)</option>
+              <option value="대전">대전 (10곳)</option>
+              <option value="충남">충남 (14곳)</option>
+              <option value="서울">서울 (47곳)</option>
+              <option value="경기·인천">경기·인천 (55곳)</option>
+              <option value="강원">강원 (11곳)</option>
+              <option value="호남·제주">호남·제주 (25곳)</option>
+              <option value="대구·경북">대구·경북 (27곳)</option>
+              <option value="부산·울산·경남">부산·울산·경남 (30곳)</option>
+            </select>
+          </div>
+          <div class="md:col-span-2">
+            <select id="uniTypeSelect" aria-label="대학 유형 필터" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="ALL">전체 대학 유형</option><option value="국공립">국공립</option><option value="사립">사립</option><option value="과기원/특수">과기원·특수</option><option value="교육대">교육대</option><option value="전문대">전문대</option>
+            </select>
+          </div>
+          <div class="md:col-span-2">
+            <select id="sortSelect" aria-label="정렬 기준" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="newest">최신순</option><option value="oldest">오래된순</option><option value="university">대학명순</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 pt-1"><span class="text-xs font-medium text-slate-500 dark:text-slate-400 mr-1">분야:</span><div id="categoryChips" class="flex flex-wrap gap-1.5"></div></div>
+      </div>
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2"><i data-lucide="layers" class="w-5 h-5 text-blue-600 dark:text-blue-400"></i>이슈 클러스터 · 대학별 시각 비교</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">카드를 클릭하면 동일 이슈를 다룬 여러 대학언론의 보도 각도를 나란히 비교합니다.</p>
+          </div>
+          <span class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:inline">campuspress.kr `/story/` 구조 확장</span>
+        </div>
+        <div id="clusterGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      </div>
+      <div class="space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h2 class="text-base sm:text-lg font-bold tracking-tight flex items-center gap-2"><i data-lucide="newspaper" class="w-5 h-5 text-indigo-600 dark:text-indigo-400"></i>링크아웃 기사 목록 <span id="articleListCountLabel" class="text-sm font-medium text-slate-500 dark:text-slate-400"></span></h2>
+          <span class="text-[11px] px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300 font-medium">원문 제목·출처 표기 · 전문 비복제(링크아웃)</span>
+        </div>
+        <div id="articleGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <div id="articleEmptyState" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center">
+          <p class="text-sm font-medium text-slate-600 dark:text-slate-300">조건에 맞는 기사가 없습니다.</p>
+          <button id="emptyResetBtn" class="mt-3 px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-medium hover:bg-blue-700">필터 초기화</button>
+        </div>
+      </div>
+    </section>
+    <section id="tab-digest" class="hidden space-y-6">
+      <div class="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 rounded-2xl p-4 text-sm flex items-start gap-3">
+        <i data-lucide="info" class="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5"></i>
+        <div class="space-y-1 text-amber-900 dark:text-amber-200">
+          <div class="font-semibold">월간 다이제스트 · AI 요약 고지 및 참고 사이트 접근 안내</div>
+          <p class="text-xs leading-relaxed">이 탭은 <a href="https://campuspress.kr/" target="_blank" rel="noopener noreferrer" class="underline font-medium">campuspress.kr</a>의 <strong>월간 브리핑(AI)</strong> 개념과 월간 에디션 UI 아이디어를 결합해 설계했습니다. 추가로 전달해 주신 <code>campus-news-monthly.artfulant2048.chatgpt.site</code>는 외부 크롤러 접근 차단(<code>opt-out</code>)으로 본문을 직접 열람하지 못했으므로, 해당 사이트의 내용을 임의로 재현하지 않고 <strong>실측 확인된 campuspress.kr 지표 및 시범 구성 데이터</strong>임을 명확히 표시합니다.</p>
+        </div>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-semibold text-blue-600 dark:text-blue-400">MONTHLY EDITION</span>
+          <h2 id="digestTitle" class="text-xl font-bold tracking-tight mt-0.5">2026년 12월 대학언론 월간 브리핑</h2>
+          <p id="digestMeta" class="text-xs text-slate-500 dark:text-slate-400 mt-1"></p>
+        </div>
+        <div class="flex flex-wrap gap-2" id="digestMonthButtons"></div>
+      </div>
+      <div id="digestCards" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div><h3 class="font-bold text-sm sm:text-base">전국 16개 시·도 대학 언론 등록 현황</h3><p class="text-[11px] text-slate-500 dark:text-slate-400">campuspress.kr 홈 실측값 (2026.12.24 확인)</p></div>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 font-semibold">실측</span>
+          </div>
+          <div class="relative h-72"><canvas id="regionDistChart"></canvas></div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div><h3 class="font-bold text-sm sm:text-base">주요 이슈별 보도 비중 추이 (월간)</h3><p class="text-[11px] text-slate-500 dark:text-slate-400">UI 시연용 예시 데이터 (실제 월간 합산 API 연동 가능)</p></div>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 font-semibold">예시</span>
+          </div>
+          <div class="relative h-72"><canvas id="topicTrendChart"></canvas></div>
+        </div>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="font-bold text-base flex items-center gap-2"><i data-lucide="award" class="w-5 h-5 text-amber-500"></i>이달의 기사 아카이브 (campuspress.kr 공개 목록)</h3>
+          <a href="https://campuspress.kr/" target="_blank" rel="noopener noreferrer" class="text-xs text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1">원본 허브 보기 <i data-lucide="external-link" class="w-3.5 h-3.5"></i></a>
+        </div>
+        <div id="monthlyAwardList" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+    <section id="tab-outlets" class="hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold tracking-tight flex items-center gap-2"><i data-lucide="activity" class="w-5 h-5 text-emerald-500"></i>언론사 디렉토리 &amp; 수집(RSS/피드) 상태 트래커</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">campuspress.kr/outlet/...의 발행 리듬·수집 상태 표시를 확장해, 지역별/상태별 필터와 26주 발행 추이 모달을 제공합니다.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="outletHealthFilter" aria-label="수집 상태 필터" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+            <option value="ALL">전체 상태</option><option value="active">정상 수집</option><option value="slow">발행 지연</option><option value="paused">수집 멈춤</option>
+          </select>
+          <select id="outletRegionFilter" aria-label="언론사 권역 필터" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+            <option value="ALL">전체 권역</option><option value="충청">충청권</option><option value="서울">서울</option><option value="경기·인천">경기·인천</option><option value="부산·울산·경남">부산·울산·경남</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-3" id="outletHealthSummary"></div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 dark:bg-slate-800/70 text-xs text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+              <tr><th class="px-4 py-3 font-semibold">언론사 / 대학</th><th class="px-4 py-3 font-semibold">권역 · 유형</th><th class="px-4 py-3 font-semibold">수집 상태</th><th class="px-4 py-3 font-semibold">최근 발행</th><th class="px-4 py-3 font-semibold text-right">활동 타임라인</th></tr>
+            </thead>
+            <tbody id="outletTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <section id="tab-toolkit" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-bold text-base flex items-center gap-2"><i data-lucide="calendar" class="w-5 h-5 text-blue-600 dark:text-blue-400"></i>다가오는 취재 달력 (campuspress.kr 확인)</h2>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 font-semibold">실측</span>
+          </div>
+          <div id="pressCalendarList" class="space-y-3"></div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
+          <h2 class="font-bold text-base flex items-center gap-2"><i data-lucide="database" class="w-5 h-5 text-indigo-600 dark:text-indigo-400"></i>대학언론 기자를 위한 공개데이터·취재 툴킷</h2>
+          <div id="toolkitLinks" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
+        <h2 class="font-bold text-base flex items-center gap-2"><i data-lucide="shield-check" class="w-5 h-5 text-emerald-600 dark:text-emerald-400"></i>대학언론 허브 생태계 · 거버넌스 바로가기</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">
+          <a href="https://campuspress.kr/" target="_blank" rel="noopener noreferrer" class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition-colors text-center font-medium">허브 홈</a>
+          <a href="https://www.instagram.com/campuspress.kr/" target="_blank" rel="noopener noreferrer" class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-pink-500 transition-colors text-center font-medium">@campuspress.kr</a>
+          <a href="https://campuspress.kr/story/s2a52b703376f" target="_blank" rel="noopener noreferrer" class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition-colors text-center font-medium">이슈 묶음 예시</a>
+          <a href="https://campuspress.kr/outlet/%EA%B2%BD%EB%AF%BC%ED%95%99%EB%B3%B4" target="_blank" rel="noopener noreferrer" class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition-colors text-center font-medium">언론사 페이지 예시</a>
+          <a href="https://campuspress.kr/outlet/%EC%B6%A9%EB%B6%81%EB%8C%80%EC%8B%A0%EB%AC%B8" target="_blank" rel="noopener noreferrer" class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition-colors text-center font-medium">충북대신문</a>
+          <a href="https://campuspress.kr/outlet/%EC%B6%A9%EC%B2%AD%EB%8C%80%EC%8B%A0%EB%AC%B8" target="_blank" rel="noopener noreferrer" class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition-colors text-center font-medium">충청대신문</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 mt-10">
+    <div class="max-w-7xl mx-auto px-4 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+      <div class="space-y-1">
+        <div class="font-semibold text-slate-700 dark:text-slate-200">CampusPress Next · 비공식 확장 프로토타입 (Link-out Aggregator Only)</div>
+        <div>원본 서비스 출처: <a href="https://campuspress.kr/" target="_blank" rel="noopener noreferrer" class="underline hover:text-blue-600">대학언론 허브</a> (운영: 대학언론인 네트워크 · 대표자 손민기 · 고유번호 215-82-82288 · @campuspress.kr)</div>
+        <div>모든 기사의 저작권과 원문 권리는 해당 대학언론에 있습니다. 코드: MIT · 문서: CC-BY-4.0</div>
+      </div>
+      <div class="flex items-center gap-3 shrink-0">
+        <button id="footerPolicyBtn" class="underline hover:text-slate-900 dark:hover:text-white">저작권·출처 안내</button>
+        <a href="https://github.com/ohhyeongeun" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-900 dark:hover:text-white">GitHub @ohhyeongeun</a>
+      </div>
+    </div>
+  </footer>
+  <div id="clusterModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-4">
+        <div><span id="clusterModalTag" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"></span><h3 id="clusterModalTitle" class="text-lg font-bold mt-1.5"></h3><p id="clusterModalSub" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p></div>
+        <button id="closeClusterModalBtn" aria-label="닫기" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="clusterModalBody" class="p-5 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+  <div id="outletModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-4">
+        <div><div class="flex items-center gap-2"><h3 id="outletModalTitle" class="text-lg font-bold"></h3><span id="outletModalStatusBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full"></span></div><p id="outletModalSub" class="text-xs text-slate-500 dark:text-slate-400 mt-1"></p></div>
+        <button id="closeOutletModalBtn" aria-label="닫기" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4">
+        <p id="outletModalNote" class="text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/70 rounded-xl p-3"></p>
+        <div class="relative h-64"><canvas id="outletWeeklyChart"></canvas></div>
+        <div class="flex items-center justify-between pt-2">
+          <span class="text-[11px] text-slate-500 dark:text-slate-400">출처: campuspress.kr `/outlet/...` 구조 참고</span>
+          <a id="outletModalLink" href="https://campuspress.kr/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700">허브 언론사 페이지 이동 <i data-lucide="external-link" class="w-3.5 h-3.5"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="readingDrawer" class="fixed inset-0 z-50 hidden justify-end bg-slate-950/50 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md h-full shadow-2xl border-l border-slate-200 dark:border-slate-800 flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div><h3 class="font-bold text-base flex items-center gap-2"><i data-lucide="bookmark" class="w-4 h-4 text-blue-600"></i>내 읽기 목록 (로컬 저장)</h3><p class="text-[11px] text-slate-500 dark:text-slate-400">계정 없이 브라우저 `localStorage`에만 보관됩니다.</p></div>
+        <button id="closeReadingDrawerBtn" aria-label="닫기" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="readingListItems" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+        <button id="exportReadingMdBtn" class="flex-1 px-3 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700">Markdown으로 복사</button>
+        <button id="clearReadingBtn" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800">전체 비우기</button>
+      </div>
+    </div>
+  </div>
+  <div id="policyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-lg w-full p-5 space-y-4">
+      <div class="flex items-start justify-between gap-3"><h3 class="text-base font-bold">저작권 · 출처 · AI 요약 고지</h3><button id="closePolicyModalBtn" aria-label="닫기" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+      <div class="space-y-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+        <p><strong>1. 링크아웃 전용 원칙:</strong> 각 대학언론의 기사 전문을 크롤링·복제·재배포하지 않습니다. 모든 카드에는 제목, 대학/언론사명, 발행일, 프레이밍 태그와 원문/허브 링크만 표시합니다.</p>
+        <p><strong>2. 원본 서비스 출처:</strong> 기본 통계(885,354건, 대학 232곳, 언론 501곳, 16개 시·도 대학 수, 취재 달력, 경민학보 26주 지표, 이슈 묶음 구조)는 2026년 12월 24일 기준 <a href="https://campuspress.kr/" target="_blank" rel="noopener noreferrer" class="underline text-blue-600 dark:text-blue-400">campuspress.kr</a> 공개 페이지에서 확인했습니다. 운영 단체는 대학언론인 네트워크(대표자 손민기)입니다.</p>
+        <p><strong>3. AI 브리핑 및 예시 데이터 안내:</strong> 월간 다이제스트 주제 비중 추이 및 일부 언론사의 26주 시계열 패턴은 UI 시연용 예시 데이터로 명확히 표기했습니다. AI 요약문은 오류 가능성이 있으므로 반드시 원문 기사를 확인해 주세요.</p>
+        <p><strong>4. 라이선스:</strong> 코드 MIT · 문서 CC-BY-4.0.</p>
+      </div>
+      <button id="policyConfirmBtn" class="w-full py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-semibold">확인</button>
+    </div>
+  </div>
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium shadow-lg"></div>
+  <script>
+    const REGION_COUNTS_VERIFIED = [
+      { label: '서울', count: 47 }, { label: '경기', count: 46 }, { label: '경북', count: 19 }, { label: '전남광주', count: 16 },
+      { label: '부산', count: 15 }, { label: '충남', count: 14 }, { label: '충북', count: 12 }, { label: '경남', count: 12 },
+      { label: '강원', count: 11 }, { label: '대전', count: 10 }, { label: '인천', count: 9 }, { label: '대구', count: 8 },
+      { label: '전북', count: 7 }, { label: '세종', count: 3 }, { label: '울산', count: 3 }, { label: '제주', count: 2 }
+    ];
+    const CATEGORIES = ['전체', '학생자치·총회', 'AI·학업', '식사·생활비', '진로·취업', '청년·정책', '사회·기획'];
+    const ARTICLES = [
+      { id: 'art-1', title: '(종합) “10년 만에 한자리 모인 청년서강” 전체학생총회 열려', university: '서강대학교', outlet: '서강학보', region: '서울', macroRegion: '서울', uniType: '사립', category: '학생자치·총회', date: '2026-12-24', clusterId: 'cl-assembly', angle: '현장 종합·결의', summaryNote: '개회 과정과 결의안 가결 결과를 종합 보도 (원문 링크아웃)', url: 'https://campuspress.kr/' },
+      { id: 'art-2', title: '우리대학 임시전체학생총회 열어 \'대법원장 탄핵소추 규탄 결의안\' 논의…정족수 충족 속 가결', university: '서울시립대학교', outlet: '서울시립대신문', region: '서울', macroRegion: '서울', uniType: '국공립', category: '학생자치·총회', date: '2026-12-23', clusterId: 'cl-assembly', angle: '정족수·의결 절차', summaryNote: '임시전체학생총회 소집 요건 충족 및 표결 결과 중심', url: 'https://campuspress.kr/' },
+      { id: 'art-3', title: '서울대 학생총회 집결 중, 반대표 던지자는 의견에 충돌 발생해', university: '서울대학교', outlet: '서울대저널', region: '서울', macroRegion: '서울', uniType: '국공립', category: '학생자치·총회', date: '2026-12-22', clusterId: 'cl-assembly', angle: '내부 쟁점·충돌', summaryNote: '총회 안건을 둘러싼 찬반 의견 충돌 및 현장 갈등 조명', url: 'https://campuspress.kr/' },
+      { id: 'art-4', title: '[속보] 3,928명 모인 부산대 학생총회, 탄핵소추 규탄 가결', university: '부산대학교', outlet: '채널PNU', region: '부산·울산·경남', macroRegion: '부산·울산·경남', uniType: '국공립', category: '학생자치·총회', date: '2026-12-22', clusterId: 'cl-assembly', angle: '참여 규모 속보', summaryNote: '비수도권 거점국립대 총회 참여 인원 및 가결 소식', url: 'https://campuspress.kr/' },
+      { id: 'art-5', title: 'GROVE to lead 38th UA, Rajabova wins KISA presidency', university: '한국과학기술원(KAIST)', outlet: 'The KAIST Herald', region: '대전', macroRegion: '충청', uniType: '과기원/특수', category: '학생자치·총회', date: '2026-12-19', clusterId: 'cl-assembly', angle: '영문판·선거 결과', summaryNote: '총학생회(UA) 및 외국인학생회(KISA) 선거 결과 영문 보도', url: 'https://campuspress.kr/' },
+      { id: 'art-6', title: 'What Kind of People Should Universities Cultivate in the AI Era?', university: '경남대학교', outlet: 'The Kyungnam Times', region: '부산·울산·경남', macroRegion: '부산·울산·경남', uniType: '사립', category: 'AI·학업', date: '2026-12-22', clusterId: 'cl-ai', angle: '인재상·담론', summaryNote: 'AI 시대 대학 교육의 방향성과 인재상 논의', url: 'https://campuspress.kr/' },
+      { id: 'art-7', title: '인공지능의 수업·시험 침투, 학교 차원의 기준·규범·시스템·문화 마련해야', university: '신구대학교', outlet: '신구학보', region: '경기·인천', macroRegion: '경기·인천', uniType: '전문대', category: 'AI·학업', date: '2026-12-21', clusterId: 'cl-ai', angle: '학내 규범·제도', summaryNote: '수업·평가 환경에서의 AI 활용 가이드라인 필요성 제기', url: 'https://campuspress.kr/' },
+      { id: 'art-8', title: '중요한 시험과 과제물, AI와 함께 챙기세요', university: '한국방송통신대학교', outlet: 'KNOU 위클리', region: '서울', macroRegion: '서울', uniType: '과기원/특수', category: 'AI·학업', date: '2026-12-17', clusterId: 'cl-ai', angle: '실용 활용 가이드', summaryNote: '원격 학습 환경에서의 AI 학습 도구 활용 팁', url: 'https://campuspress.kr/' },
+      { id: 'art-9', title: '[2026 December Society Spotlight] A Test of Trust', university: '한국과학기술원(KAIST)', outlet: 'The KAIST Herald', region: '대전', macroRegion: '충청', uniType: '과기원/특수', category: 'AI·학업', date: '2026-12-19', clusterId: 'cl-ai', angle: '영문판·신뢰 쟁점', summaryNote: '기술·AI 확산 국면에서의 신뢰 문제를 영문으로 조명', url: 'https://campuspress.kr/' },
+      { id: 'art-10', title: '26년간 생활관생 끼니 책임진 직영식당, 역사 속으로', university: '전북대학교', outlet: '전북대신문·신문방송사', region: '호남·제주', macroRegion: '호남·제주', uniType: '국공립', category: '식사·생활비', date: '2026-12-23', clusterId: 'cl-living', angle: '캠퍼스 공간 변화', summaryNote: '기숙사 직영식당 운영 종료 및 학생 생활 영향 보도', url: 'https://campuspress.kr/' },
+      { id: 'art-11', title: '총학생회, 2027년 \'천원의 아침밥\' 사업 신청', university: '한국체육대학교', outlet: 'KNSU 미디어', region: '서울', macroRegion: '서울', uniType: '국공립', category: '식사·생활비', date: '2026-12-17', clusterId: 'cl-living', angle: '복지 정책 신청', summaryNote: '내년도 식비 부담 완화 사업 추진 소식', url: 'https://campuspress.kr/' },
+      { id: 'art-12', title: 'A Degree in Getting By with a Minor in Making Ends Meet', university: '한국과학기술원(KAIST)', outlet: 'The KAIST Herald', region: '대전', macroRegion: '충청', uniType: '과기원/특수', category: '식사·생활비', date: '2026-12-19', clusterId: 'cl-living', angle: '청년 생계 에세이', summaryNote: '고물가 시기 대학생의 생활비 체감을 담은 영문 시각', url: 'https://campuspress.kr/' },
+      { id: 'art-13', title: 'From Career Planning to Job Placement Support: University Job Plus Headquarters', university: '목원대학교', outlet: '목원대신문·영자신문', region: '대전', macroRegion: '충청', uniType: '사립', category: '진로·취업', date: '2026-12-23', clusterId: 'cl-career', angle: '대학일자리본부 소개', summaryNote: '지역 대학의 진로 설계·취업 연계 지원 프로그램', url: 'https://campuspress.kr/' },
+      { id: 'art-14', title: '첫 출근 전 꼭 확인해야 할 근로계약서', university: '신구대학교', outlet: '신구학보', region: '경기·인천', macroRegion: '경기·인천', uniType: '전문대', category: '진로·취업', date: '2026-12-18', clusterId: 'cl-career', angle: '노동권 실무', summaryNote: '사회초년생 대상 근로계약서 필수 체크리스트', url: 'https://campuspress.kr/' },
+      { id: 'art-15', title: '청년층 자산 형성의 디딤돌, \'청년미래적금\' 6월 출시', university: '부산교육대학교', outlet: '부산교대신문', region: '부산·울산·경남', macroRegion: '부산·울산·경남', uniType: '교육대', category: '청년·정책', date: '2026-06-01', clusterId: 'cl-youth-savings', angle: '정책 개요', summaryNote: '청년층 자산 형성 정책의 출시 배경 및 구조 소개', url: 'https://campuspress.kr/story/s2a52b703376f' },
+      { id: 'art-16', title: '“훈련병도 미래적금”… 복무중 최대 4000만원 만든다', university: '을지대학교', outlet: '을지대신문', region: '충남', macroRegion: '충청', uniType: '사립', category: '청년·정책', date: '2026-06-09', clusterId: 'cl-youth-savings', angle: '군 복무 혜택 초점', summaryNote: '훈련병 포함 군 복무자의 적금 활용 시나리오 조명', url: 'https://campuspress.kr/story/s2a52b703376f' },
+      { id: 'art-17', title: '3년 뒤 2,200만 원의 기회 \'2026 청년미래적금\' 무엇이 다를까?', university: '한국공학대학교', outlet: '한국공대학보', region: '경기·인천', macroRegion: '경기·인천', uniType: '사립', category: '청년·정책', date: '2026-06-13', clusterId: 'cl-youth-savings', angle: '기존 상품 비교', summaryNote: '이전 청년 적금과의 차이점·만기 수령액 비교', url: 'https://campuspress.kr/story/s2a52b703376f' },
+      { id: 'art-18', title: '아동양육시설장, 그 자격을 묻다', university: '세명대학교 저널리즘대학원', outlet: '단비뉴스', region: '충북', macroRegion: '충청', uniType: '사립', category: '사회·기획', date: '2026-12-22', clusterId: null, angle: '심층 탐사보도', summaryNote: '충북 제천 소재 저널리즘대학원 매체의 사회 기획 보도', url: 'https://campuspress.kr/' },
+      { id: 'art-19', title: '유도로 뒤집는 사북의 미래', university: '세명대학교 저널리즘대학원', outlet: '단비뉴스', region: '충북', macroRegion: '충청', uniType: '사립', category: '사회·기획', date: '2026-12-23', clusterId: null, angle: '지역 르포', summaryNote: '지역 공동체와 스포츠를 다룬 현장 기획', url: 'https://campuspress.kr/' },
+      { id: 'art-20', title: '을지대학교 의료경영학과 송민영 학생, 보건복지부 \'2026년 우수 청년인턴\' 선정', university: '을지대학교', outlet: '을지대신문', region: '충남', macroRegion: '충청', uniType: '사립', category: '진로·취업', date: '2026-12-23', clusterId: 'cl-career', angle: '우수 사례·인물', summaryNote: '정부 부처 청년인턴 우수 선정 학생 소식', url: 'https://campuspress.kr/' },
+      { id: 'art-21', title: '학우들의 꿈을 향한 우/리들의 목소리', university: '국립한국교통대학교', outlet: '국립한국교통대신문', region: '충북', macroRegion: '충청', uniType: '국공립', category: '학생자치·총회', date: '2026-12-18', clusterId: null, angle: '학내 여론·인터뷰', summaryNote: '충북 충주·증평·의왕 캠퍼스 학생들의 목소리 전달', url: 'https://campuspress.kr/' },
+      { id: 'art-22', title: '1,602대 1 경쟁 뚫고 \'힐링보이스\' 초대 우승… 백석대 장근희 교수', university: '백석대학교', outlet: '백석뉴스', region: '충남', macroRegion: '충청', uniType: '사립', category: '사회·기획', date: '2026-12-22', clusterId: null, angle: '학내 인물·문화', summaryNote: '충남 천안 소재 대학 구성원의 대외 수상 소식', url: 'https://campuspress.kr/' }
+    ];
+    const CLUSTERS = [
+      { id: 'cl-assembly', title: '학생 선거와 자치 · 전체학생총회', tag: '실측 이슈 묶음', hubStats: '대학 14곳 · 기사 47건', description: '동일 시기의 학생총회·선거 보도가 대학별로 현장 결의, 정족수 절차, 내부 충돌, 영문판 선거 결과 등 서로 다른 프레임으로 나뉘는지 비교합니다.', hubUrl: 'https://campuspress.kr/' },
+      { id: 'cl-ai', title: 'AI와 학업', tag: '실측 이슈 묶음', hubStats: '대학 6곳 · 기사 6건', description: 'AI 활용을 대학 인재상 담론으로 보는지, 시험·과제 부정방지 규범으로 보는지, 실용 학습 가이드로 다루는지 비교합니다.', hubUrl: 'https://campuspress.kr/' },
+      { id: 'cl-living', title: '식사와 생활비', tag: '실측 이슈 묶음', hubStats: '대학 4곳 · 기사 6건', description: '기숙사 식당 변화, 천원의 아침밥, 고물가 체감 등 캠퍼스 생계 이슈의 보도 방식을 교차 확인합니다.', hubUrl: 'https://campuspress.kr/' },
+      { id: 'cl-career', title: '진로와 취업', tag: '실측 이슈 묶음', hubStats: '대학 4곳 · 기사 5건', description: '취업 지원 기관 홍보, 근로계약서 실무 안내, 청년인턴 사례 등 진로 기사의 접근 차이를 살핍니다.', hubUrl: 'https://campuspress.kr/' },
+      { id: 'cl-youth-savings', title: '청년층 자산 형성 \'청년미래적금\'', tag: '/story/ 실측', hubStats: '대학 3곳 · 기사 3건 (2026.06)', description: 'campuspress.kr 실제 스토리 클러스터(/story/s2a52b703376f)를 기반으로 정책 개요·군 복무자 혜택·기존 상품 비교 각도를 나란히 보여줍니다.', hubUrl: 'https://campuspress.kr/story/s2a52b703376f' }
+    ];
+    const DIGEST_MONTHS = {
+      '2026-12': { title: '2026년 12월 대학언론 월간 브리핑', meta: 'campuspress.kr 홈 실측 이슈(2026.12.24 기준) 기반 구성 · AI 초안 고지 포함', cards: [ { label: '핵심 이슈 1', title: '학생총회·선거 집중', metric: '대학 14곳 · 47건', desc: '연말 학생자치 총회와 차기 총학 선거 관련 속보·영문판 보도가 전국적으로 급증했습니다.' }, { label: '핵심 이슈 2', title: 'AI 평가 규범·학습법', metric: '대학 6곳 · 6건', desc: '수업·시험 내 AI 활용 기준 마련 요구와 원격 학습 활용 팁이 병행 보도되었습니다.' }, { label: '핵심 이슈 3', title: '생활비·취업 안전망', metric: '총 11건', desc: '직영식당 변화, 천원의 아침밥 신청, 근로계약서 점검 등 학생 체감형 의제가 이어졌습니다.' } ] },
+      '2026-11': { title: '2026년 11월 대학언론 월간 브리핑', meta: 'campuspress.kr 11월 이달의 기사 공개 목록 기반 구성', cards: [ { label: '이달의 기사 1위', title: '한국어 교원 10주 계약 실태', metric: '부산대 · 채널PNU', desc: '교원 42명의 계약·강의 시수·보험 실태를 확인해 구조적 처우 문제를 짚었습니다.' }, { label: '최종 후보 2위', title: '등심위 비공개 요구사항', metric: '인하대 · 인하프레스', desc: '등록금심의위원회 회의 투명성 쟁점을 다룬 보도입니다.' }, { label: '최종 후보 3위', title: '개인정보 5천여 명 유출', metric: '국립부경대 · 부경언론사', desc: '학내 정보보안 사고 경위와 후속 대응을 보도했습니다.' } ] },
+      '2025-01': { title: '2025년 01월 월간 브리핑 (검색 스니펫 참고)', meta: '원본 /plus/briefing/2025-01은 로그인 제한으로 공개 검색 스니펫만 반영', cards: [ { label: '등록금 의제', title: '등록금 인상안 확산', metric: '2025년 초 핵심 이슈', desc: '검색 스니펫 기준 경희대 5.1% 확정, 고려대 5.49% 제시 등 다수 대학이 등록금 인상을 다뤘습니다.' }, { label: '학생자치', title: '학생자치 공백 논의', metric: '스니펫 제목 확인', desc: '학기 초 학생자치 기구 공백 및 대표성 문제가 주요 의제로 묶였습니다.' }, { label: '학사 개편', title: '학사 제도 개편 점검', metric: '스니펫 제목 확인', desc: '개편안 도입에 따른 학내 반응과 제도적 보완점이 이어졌습니다.' } ] }
+    };
+    const AWARD_ARCHIVE = [
+      { month: '2026년 11월', title: '[우리 안의 층] 10주마다 다시 계약서 쓰는 한국어 교원들', outlet: '부산대 · 채널PNU', url: 'https://campuspress.kr/' },
+      { month: '2026년 10월', title: '[대학이라는 고용주 EP.2]① 휴게시설이 온전한 쉼(休)이 되려면', outlet: '중앙대 · 중대신문', url: 'https://campuspress.kr/' },
+      { month: '2026년 09월', title: '[제280호 보도기획] 견제 없는 학생자치, 누구를 위한 것인가', outlet: '경희대 · 경희대학교 대학원보', url: 'https://campuspress.kr/' }
+    ];
+    const KYUNGMIN_26W = [0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+    const WEEK_LABELS_26 = ['06.22','06.29','07.06','07.13','07.20','07.27','08.03','08.10','08.17','08.24','08.31','09.07','09.14','09.21','09.28','10.05','10.12','10.19','10.26','11.02','11.09','11.16','11.23','11.30','12.07','12.14'];
+    const OUTLETS = [
+      { id: 'out-cbnu', name: '충북대신문', university: '충북대학교', region: '충청', uniType: '국공립', status: 'active', lastPub: '2026-12 (허브 수집중)', verifiedNote: 'campuspress.kr에 충북대신문 언론사 페이지가 등재되어 있습니다. 26주 그래프는 UI 시연용 예시 패턴입니다.', weekly: [3,2,4,2,1,1,0,2,3,4,5,3,2,4,3,2,5,4,3,2,4,3,2,3,2,1], url: 'https://campuspress.kr/outlet/%EC%B6%A9%EB%B6%81%EB%8C%80%EC%8B%A0%EB%AC%B8' },
+      { id: 'out-ccu', name: '충청대신문', university: '충청대학교 (청주)', region: '충청', uniType: '전문대', status: 'active', lastPub: '2026-10~12 (허브 등재)', verifiedNote: 'campuspress.kr에 등재된 충북 청주 지역 전문대학 언론사입니다. 26주 그래프는 UI 시연용 예시 패턴입니다.', weekly: [1,2,0,1,0,0,0,0,1,2,1,0,2,1,1,2,1,0,1,2,1,1,0,1,1,0], url: 'https://campuspress.kr/outlet/%EC%B6%A9%EC%B2%AD%EB%8C%80%EC%8B%A0%EB%AC%B8' },
+      { id: 'out-kaist', name: 'The KAIST Herald', university: '한국과학기술원(KAIST)', region: '충청', uniType: '과기원/특수', status: 'active', lastPub: '2026-12-19', verifiedNote: '2026.12.19 기준 복수의 영문 기획·선거 보도가 허브 홈 이슈 클러스터에 반영되었습니다. 26주 그래프는 예시입니다.', weekly: [2,3,1,2,1,0,0,1,2,3,2,2,4,2,3,1,3,2,2,3,4,2,1,2,3,4], url: 'https://campuspress.kr/' },
+      { id: 'out-danbi', name: '단비뉴스', university: '세명대학교 저널리즘대학원', region: '충청', uniType: '사립', status: 'active', lastPub: '2026-12-23', verifiedNote: '2026.12.22~23 기사가 campuspress.kr 에디터픽 및 권역별 기사에 노출되었습니다. 26주 그래프는 예시입니다.', weekly: [4,5,3,4,3,2,3,4,5,4,3,5,4,4,3,5,4,3,4,5,4,3,4,5,4,5], url: 'https://campuspress.kr/' },
+      { id: 'out-kyungmin', name: '경민학보', university: '경민대학교', region: '경기·인천', uniType: '전문대', status: 'paused', lastPub: '2026-06-30 (수집 멈춤)', verifiedNote: '실측 데이터: campuspress.kr/outlet/경민학보에서 확인된 최근 26주 주별 기사 수(총 3건 수집, 2026.06.29 1건 외 0건)를 그대로 반영했습니다.', weekly: KYUNGMIN_26W, url: 'https://campuspress.kr/outlet/%EA%B2%BD%EB%AF%BC%ED%95%99%EB%B3%B4' },
+      { id: 'out-pnu', name: '채널PNU', university: '부산대학교', region: '부산·울산·경남', uniType: '국공립', status: 'active', lastPub: '2026-12-22', verifiedNote: '2026년 11월 이달의 기사 수상 및 12월 학생총회 속보가 확인되었습니다. 26주 그래프는 예시입니다.', weekly: [3,4,5,2,3,1,2,3,4,6,5,4,3,5,4,4,6,5,4,5,3,4,5,4,3,4], url: 'https://campuspress.kr/' },
+      { id: 'out-sogang', name: '서강학보', university: '서강대학교', region: '서울', uniType: '사립', status: 'active', lastPub: '2026-12-24', verifiedNote: '2026.12.24 에디터픽·특집에 반영된 언론사입니다. 26주 그래프는 예시입니다.', weekly: [2,3,1,2,0,0,1,2,3,3,2,4,2,3,2,3,2,4,3,2,3,2,3,2,4,3], url: 'https://campuspress.kr/' },
+      { id: 'out-eulji', name: '을지대신문', university: '을지대학교', region: '충청', uniType: '사립', status: 'slow', lastPub: '2026-12-23', verifiedNote: '2026.12.23 충청권 기사 및 청년미래적금 이슈 클러스터에 등재되어 있습니다. 26주 그래프는 예시입니다.', weekly: [1,0,1,0,0,0,0,0,1,1,0,1,0,1,0,0,1,0,1,0,1,0,0,1,0,1], url: 'https://campuspress.kr/' }
+    ];
+    const PRESS_CALENDAR = [
+      { date: '12월 말', title: '2027학년도 등록금 인상 한도 공고', note: '지난해 기준 12.31 공고' },
+      { date: '2027.01.04(월) ~ 01.07(목)', title: '2027학년도 정시 원서접수', note: '취재 달력 확인 (campuspress.kr)' },
+      { date: '1월 중', title: '각 대학 등록금심의위원회(등심위)', note: '대학별 일정 상이 · 회의록 공개 여부 점검' },
+      { date: '2027.02.05(금)까지', title: '정시 합격자 발표', note: '신입생 충원율·경쟁률 비교 기획 시점' }
+    ];
+    const TOOLKIT_LINKS = [
+      { title: '대학알리미', desc: '등록금·장학금·충원율·재정 공시', url: 'https://www.academyinfo.go.kr/' },
+      { title: '정보공개포털', desc: '등심위 회의록·예결산 정보공개청구', url: 'https://www.open.go.kr/' },
+      { title: 'KOSIS 국가통계포털', desc: '청년 고용·물가·지역 인구 통계', url: 'https://kosis.kr/' },
+      { title: '공공데이터포털', desc: 'API·CSV 기반 데이터 저널리즘 소스', url: 'https://www.data.go.kr/' },
+      { title: '국회 의안정보시스템', desc: '고등교육법·청년 정책 발의안 추적', url: 'https://likms.assembly.go.kr/bill/' },
+      { title: '중앙선거관리위원회', desc: '선거 통계 및 민주시민교육 자료', url: 'https://www.nec.go.kr/' }
+    ];
+    const STORAGE_KEY_BOOKMARKS = 'campuspress_next_bookmarks_v1';
+    const STORAGE_KEY_THEME = 'campuspress_next_theme_v1';
+    let state = { activeTab: 'feed', search: '', region: 'ALL', uniType: 'ALL', category: '전체', sort: 'newest', digestMonth: '2026-12', outletHealth: 'ALL', outletRegion: 'ALL', bookmarks: [] };
+    let regionChartInstance = null, topicChartInstance = null, outletChartInstance = null;
+    function loadStateFromStorage() { try { const s = localStorage.getItem(STORAGE_KEY_BOOKMARKS); if (s) { const p = JSON.parse(s); if (Array.isArray(p)) state.bookmarks = p; } if (localStorage.getItem(STORAGE_KEY_THEME) === 'dark') document.documentElement.classList.add('dark'); } catch (e) {} }
+    function saveBookmarks() { try { localStorage.setItem(STORAGE_KEY_BOOKMARKS, JSON.stringify(state.bookmarks)); } catch (e) {} }
+    function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.remove('hidden'); clearTimeout(showToast._timer); showToast._timer = setTimeout(() => el.classList.add('hidden'), 2400); }
+    function toggleTheme() { const isDark = document.documentElement.classList.toggle('dark'); try { localStorage.setItem(STORAGE_KEY_THEME, isDark ? 'dark' : 'light'); } catch (e) {} if (state.activeTab === 'digest') renderDigestCharts(); }
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      ['feed', 'digest', 'outlets', 'toolkit'].forEach(t => { const sec = document.getElementById('tab-' + t); if (sec) sec.classList.toggle('hidden', t !== tabId); });
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.classList.toggle('bg-white', active); btn.classList.toggle('dark:bg-slate-900', active);
+        btn.classList.toggle('text-blue-600', active); btn.classList.toggle('dark:text-blue-400', active);
+        btn.classList.toggle('shadow-sm', active); btn.classList.toggle('text-slate-600', !active); btn.classList.toggle('dark:text-slate-400', !active);
+      });
+      if (tabId === 'digest') { renderDigest(); setTimeout(renderDigestCharts, 30); }
+      else if (tabId === 'outlets') renderOutlets();
+      else if (tabId === 'toolkit') renderToolkit();
+      if (window.lucide) lucide.createIcons();
+    }
+    function renderCategoryChips() {
+      const c = document.getElementById('categoryChips'); c.innerHTML = '';
+      CATEGORIES.forEach(cat => {
+        const btn = document.createElement('button'); const active = state.category === cat; btn.textContent = cat;
+        btn.className = active ? 'px-3 py-1 rounded-full text-xs font-semibold bg-blue-600 text-white shadow-sm' : 'px-3 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+        btn.addEventListener('click', () => { state.category = cat; renderCategoryChips(); renderArticles(); });
+        c.appendChild(btn);
+      });
+    }
+    function renderClusters() {
+      const grid = document.getElementById('clusterGrid'); grid.innerHTML = '';
+      CLUSTERS.forEach(cl => {
+        const relatedCount = ARTICLES.filter(a => a.clusterId === cl.id).length;
+        const card = document.createElement('button'); card.type = 'button';
+        card.className = 'text-left bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm hover:border-blue-500 transition-all flex flex-col justify-between gap-3 group';
+        card.innerHTML = `<div class="space-y-1.5"><div class="flex items-center justify-between gap-2"><span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">${cl.tag}</span><span class="text-[11px] font-medium text-slate-500">${cl.hubStats}</span></div><h3 class="font-bold text-sm sm:text-base group-hover:text-blue-600">${cl.title}</h3><p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">${cl.description}</p></div><div class="flex items-center justify-between text-xs font-semibold text-blue-600 dark:text-blue-400 pt-1 border-t border-slate-100 dark:border-slate-800"><span>표본 기사 ${relatedCount}건 비교하기</span><span>→</span></div>`;
+        card.addEventListener('click', () => openClusterModal(cl.id)); grid.appendChild(card);
+      });
+    }
+    function getFilteredArticles() {
+      const q = state.search.trim().toLowerCase();
+      let list = ARTICLES.filter(a => {
+        if (state.region === '충청' && a.macroRegion !== '충청') return false;
+        if (state.region !== 'ALL' && state.region !== '충청' && a.region !== state.region) return false;
+        if (state.uniType !== 'ALL' && a.uniType !== state.uniType) return false;
+        if (state.category !== '전체' && a.category !== state.category) return false;
+        if (q && !`${a.title} ${a.university} ${a.outlet} ${a.angle} ${a.summaryNote} ${a.region}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (state.sort === 'newest') list.sort((a, b) => b.date.localeCompare(a.date));
+      else if (state.sort === 'oldest') list.sort((a, b) => a.date.localeCompare(b.date));
+      else list.sort((a, b) => a.university.localeCompare(b.university, 'ko'));
+      return list;
+    }
+    function renderArticles() {
+      const list = getFilteredArticles();
+      document.getElementById('kpiFilteredCount').innerHTML = `${list.length}<span class="text-sm font-medium text-slate-500 ml-0.5">건</span>`;
+      document.getElementById('articleListCountLabel').textContent = `(${list.length}건)`;
+      const grid = document.getElementById('articleGrid'), empty = document.getElementById('articleEmptyState');
+      grid.innerHTML = ''; if (!list.length) { empty.classList.remove('hidden'); return; } empty.classList.add('hidden');
+      list.forEach(a => {
+        const saved = state.bookmarks.includes(a.id);
+        const card = document.createElement('article');
+        card.className = 'bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-3';
+        card.innerHTML = `<div class="space-y-2"><div class="flex items-start justify-between gap-2"><div class="flex flex-wrap items-center gap-1.5 text-[11px]"><span class="px-2 py-0.5 rounded-full font-semibold ${a.macroRegion === '충청' ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'}">${a.region}</span><span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${a.uniType}</span><span class="px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 font-medium">${a.angle}</span></div><button data-bookmark="${a.id}" aria-label="읽기 목록 토글" class="p-1.5 rounded-lg border ${saved ? 'bg-blue-50 border-blue-200 text-blue-600' : 'border-transparent text-slate-400 hover:bg-slate-100'}"><i data-lucide="bookmark" class="w-4 h-4" ${saved ? 'fill="currentColor"' : ''}></i></button></div><h3 class="font-bold text-sm leading-snug line-clamp-2">${a.title}</h3><p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">${a.summaryNote}</p></div><div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 text-xs"><div class="min-w-0"><div class="font-semibold truncate">${a.university} · ${a.outlet}</div><div class="text-[11px] text-slate-400">${a.date} · ${a.category}</div></div><a href="${a.url}" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-600 hover:text-white font-semibold">원문허브 <i data-lucide="external-link" class="w-3 h-3"></i></a></div>`;
+        card.querySelector(`[data-bookmark="${a.id}"]`).addEventListener('click', () => toggleBookmark(a.id)); grid.appendChild(card);
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+    function openClusterModal(id) {
+      const cl = CLUSTERS.find(c => c.id === id); if (!cl) return; const items = ARTICLES.filter(a => a.clusterId === id);
+      document.getElementById('clusterModalTag').textContent = cl.tag; document.getElementById('clusterModalTitle').textContent = cl.title; document.getElementById('clusterModalSub').textContent = `${cl.hubStats} · 비교 대상 ${items.length}건`;
+      document.getElementById('clusterModalBody').innerHTML = `<p class="text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/70 rounded-xl p-3">${cl.description}</p><div class="grid grid-cols-1 md:grid-cols-2 gap-3">${items.map(i => `<div class="rounded-xl border border-slate-200 dark:border-slate-700 p-3.5 space-y-2"><div class="flex items-center justify-between text-[11px]"><span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-semibold">프레임: ${i.angle}</span><span class="text-slate-400">${i.date}</span></div><div class="font-bold text-sm leading-snug">${i.title}</div><div class="text-xs text-slate-500">${i.summaryNote}</div><div class="pt-2 flex items-center justify-between text-xs border-t border-slate-100 dark:border-slate-800"><span class="font-medium">${i.university} · ${i.outlet}</span><a href="${i.url}" target="_blank" rel="noopener noreferrer" class="text-blue-600 font-semibold hover:underline">허브 이동 ↗</a></div></div>`).join('')}</div><div class="flex justify-end pt-2"><a href="${cl.hubUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700">campuspress.kr에서 이슈 전체 보기</a></div>`;
+      const m = document.getElementById('clusterModal'); m.classList.remove('hidden'); m.classList.add('flex'); if (window.lucide) lucide.createIcons();
+    }
+    function closeModal(id) { const m = document.getElementById(id); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function toggleBookmark(id) { const idx = state.bookmarks.indexOf(id); if (idx === -1) { state.bookmarks.push(id); showToast('읽기 목록에 저장했습니다.'); } else { state.bookmarks.splice(idx, 1); showToast('읽기 목록에서 제거했습니다.'); } saveBookmarks(); document.getElementById('readingCountBadge').textContent = String(state.bookmarks.length); renderArticles(); renderReadingDrawer(); }
+    function renderReadingDrawer() {
+      const c = document.getElementById('readingListItems'), items = ARTICLES.filter(a => state.bookmarks.includes(a.id));
+      if (!items.length) { c.innerHTML = `<div class="text-center py-12 text-xs text-slate-500">저장된 기사가 없습니다.<br/>북마크 아이콘을 눌러 담아보세요.</div>`; return; }
+      c.innerHTML = items.map(a => `<div class="rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-1.5"><div class="flex items-start justify-between gap-2"><div class="font-semibold text-xs">${a.title}</div><button data-remove-bm="${a.id}" class="text-slate-400 hover:text-rose-500 text-xs shrink-0">삭제</button></div><div class="text-[11px] text-slate-500">${a.university} · ${a.outlet} (${a.date})</div><a href="${a.url}" target="_blank" rel="noopener noreferrer" class="inline-block text-[11px] text-blue-600 font-semibold hover:underline">원문 허브 열기 ↗</a></div>`).join('');
+      c.querySelectorAll('[data-remove-bm]').forEach(b => b.addEventListener('click', () => toggleBookmark(b.dataset.removeBm)));
+    }
+    function copyReadingListMarkdown() {
+      const items = ARTICLES.filter(a => state.bookmarks.includes(a.id)); if (!items.length) { showToast('복사할 기사가 없습니다.'); return; }
+      const md = ['# CampusPress Next 읽기 목록', ''].concat(items.map(a => `- [${a.title}](${a.url}) — ${a.university} · ${a.outlet} (${a.date}) [${a.angle}]`)).join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(md).then(() => showToast('Markdown 목록을 복사했습니다.')).catch(() => fallbackCopy(md)); else fallbackCopy(md);
+    }
+    function fallbackCopy(t) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); showToast('Markdown 목록을 복사했습니다.'); } catch (e) {} document.body.removeChild(ta); }
+    function renderDigest() {
+      const w = document.getElementById('digestMonthButtons'); w.innerHTML = '';
+      Object.keys(DIGEST_MONTHS).forEach(k => {
+        const b = document.createElement('button'); b.textContent = k;
+        b.className = state.digestMonth === k ? 'px-3.5 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-semibold' : 'px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium';
+        b.addEventListener('click', () => { state.digestMonth = k; renderDigest(); }); w.appendChild(b);
+      });
+      const d = DIGEST_MONTHS[state.digestMonth]; document.getElementById('digestTitle').textContent = d.title; document.getElementById('digestMeta').textContent = d.meta;
+      document.getElementById('digestCards').innerHTML = d.cards.map(c => `<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-1.5"><div class="text-[11px] font-semibold text-blue-600">${c.label}</div><div class="font-bold text-base">${c.title}</div><div class="text-xs font-semibold">${c.metric}</div><p class="text-xs text-slate-500">${c.desc}</p></div>`).join('');
+      document.getElementById('monthlyAwardList').innerHTML = AWARD_ARCHIVE.map(a => `<a href="${a.url}" target="_blank" rel="noopener noreferrer" class="block rounded-xl border border-slate-200 dark:border-slate-700 p-3.5 hover:border-blue-500 space-y-1"><div class="text-[11px] font-semibold text-amber-600">${a.month}</div><div class="font-bold text-xs">${a.title}</div><div class="text-[11px] text-slate-500">${a.outlet} ↗</div></a>`).join('');
+    }
+    function renderDigestCharts() {
+      const isDark = document.documentElement.classList.contains('dark'), tc = isDark ? '#cbd5e1' : '#475569', gc = isDark ? 'rgba(148,163,184,0.15)' : 'rgba(15,23,42,0.08)';
+      if (regionChartInstance) regionChartInstance.destroy();
+      regionChartInstance = new Chart(document.getElementById('regionDistChart'), { type: 'bar', data: { labels: REGION_COUNTS_VERIFIED.map(r => r.label), datasets: [{ label: '등록 대학 수 (곳)', data: REGION_COUNTS_VERIFIED.map(r => r.count), backgroundColor: REGION_COUNTS_VERIFIED.map(r => ['충북','충남','대전','세종'].includes(r.label) ? '#4f46e5' : '#3b82f6'), borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: tc, font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: tc, font: { size: 10 } }, grid: { color: gc } } } } });
+      if (topicChartInstance) topicChartInstance.destroy();
+      topicChartInstance = new Chart(document.getElementById('topicTrendChart'), { type: 'line', data: { labels: ['7월','8월','9월','10월','11월','12월'], datasets: [ { label: '학생자치·총회(예시)', data: [18,12,24,29,34,47], borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.12)', tension: 0.35, fill: true }, { label: 'AI·학업(예시)', data: [8,9,14,16,19,24], borderColor: '#8b5cf6', tension: 0.35 }, { label: '식사·생활비(예시)', data: [14,11,18,15,20,17], borderColor: '#10b981', tension: 0.35 } ] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: tc, font: { size: 11 } } } }, scales: { x: { ticks: { color: tc, font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: tc, font: { size: 10 } }, grid: { color: gc } } } } });
+    }
+    function statusMeta(s) { return s === 'active' ? { label: '정상 수집', cls: 'bg-emerald-100 text-emerald-700' } : s === 'slow' ? { label: '발행 지연', cls: 'bg-amber-100 text-amber-700' } : { label: '수집 멈춤', cls: 'bg-rose-100 text-rose-700' }; }
+    function renderOutlets() {
+      const counts = { active: OUTLETS.filter(o => o.status === 'active').length, slow: OUTLETS.filter(o => o.status === 'slow').length, paused: OUTLETS.filter(o => o.status === 'paused').length };
+      document.getElementById('outletHealthSummary').innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl border p-4 text-center"><div class="text-xs text-slate-500">정상 수집 (표본)</div><div class="text-xl font-bold text-emerald-600 mt-1">${counts.active}곳</div></div><div class="bg-white dark:bg-slate-900 rounded-2xl border p-4 text-center"><div class="text-xs text-slate-500">발행 지연 (표본)</div><div class="text-xl font-bold text-amber-600 mt-1">${counts.slow}곳</div></div><div class="bg-white dark:bg-slate-900 rounded-2xl border p-4 text-center"><div class="text-xs text-slate-500">수집 멈춤 (표본)</div><div class="text-xl font-bold text-rose-600 mt-1">${counts.paused}곳</div></div>`;
+      const filtered = OUTLETS.filter(o => (state.outletHealth === 'ALL' || o.status === state.outletHealth) && (state.outletRegion === 'ALL' || o.region === state.outletRegion));
+      const tbody = document.getElementById('outletTableBody');
+      tbody.innerHTML = filtered.map(o => { const sm = statusMeta(o.status); return `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40"><td class="px-4 py-3"><div class="font-bold text-sm">${o.name}</div><div class="text-xs text-slate-500">${o.university}</div></td><td class="px-4 py-3 text-xs"><div>${o.region}</div><div class="text-slate-400">${o.uniType}</div></td><td class="px-4 py-3"><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${sm.cls}">${sm.label}</span></td><td class="px-4 py-3 text-xs">${o.lastPub}</td><td class="px-4 py-3 text-right"><button data-outlet="${o.id}" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-600 hover:text-white text-xs font-semibold">26주 리듬 보기</button></td></tr>`; }).join('');
+      tbody.querySelectorAll('[data-outlet]').forEach(b => b.addEventListener('click', () => openOutletModal(b.dataset.outlet)));
+    }
+    function openOutletModal(id) {
+      const o = OUTLETS.find(x => x.id === id); if (!o) return; const sm = statusMeta(o.status);
+      document.getElementById('outletModalTitle').textContent = `${o.name} (${o.university})`; const badge = document.getElementById('outletModalStatusBadge'); badge.textContent = sm.label; badge.className = `text-[11px] font-semibold px-2 py-0.5 rounded-full ${sm.cls}`;
+      document.getElementById('outletModalSub').textContent = `${o.region} · ${o.uniType} · 최근 발행: ${o.lastPub}`; document.getElementById('outletModalNote').textContent = o.verifiedNote; document.getElementById('outletModalLink').href = o.url;
+      const m = document.getElementById('outletModal'); m.classList.remove('hidden'); m.classList.add('flex');
+      const tc = document.documentElement.classList.contains('dark') ? '#cbd5e1' : '#475569';
+      if (outletChartInstance) outletChartInstance.destroy();
+      outletChartInstance = new Chart(document.getElementById('outletWeeklyChart'), { type: 'bar', data: { labels: WEEK_LABELS_26, datasets: [{ label: '주별 기사 수', data: o.weekly, backgroundColor: o.status === 'paused' ? '#e11d48' : '#2563eb', borderRadius: 4 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: tc, maxRotation: 45, font: { size: 9 } }, grid: { display: false } }, y: { beginAtZero: true, ticks: { stepSize: 1, color: tc, font: { size: 10 } } } } } });
+    }
+    function renderToolkit() {
+      document.getElementById('pressCalendarList').innerHTML = PRESS_CALENDAR.map(e => `<div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60"><div class="shrink-0 text-xs font-bold text-blue-600 bg-blue-50 dark:bg-blue-900/40 px-2.5 py-1 rounded-lg">${e.date}</div><div><div class="text-sm font-bold">${e.title}</div><div class="text-xs text-slate-500">${e.note}</div></div></div>`).join('');
+      document.getElementById('toolkitLinks').innerHTML = TOOLKIT_LINKS.map(t => `<a href="${t.url}" target="_blank" rel="noopener noreferrer" class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-indigo-500 space-y-1"><div class="text-sm font-bold flex items-center justify-between">${t.title}<span class="text-slate-400 text-xs">↗</span></div><div class="text-xs text-slate-500">${t.desc}</div></a>`).join('');
+    }
+    function resetAllFilters() { state.search = ''; state.region = 'ALL'; state.uniType = 'ALL'; state.category = '전체'; state.sort = 'newest'; document.getElementById('searchInput').value = ''; document.getElementById('regionSelect').value = 'ALL'; document.getElementById('uniTypeSelect').value = 'ALL'; document.getElementById('sortSelect').value = 'newest'; renderCategoryChips(); renderArticles(); }
+    document.addEventListener('DOMContentLoaded', () => {
+      loadStateFromStorage(); document.getElementById('readingCountBadge').textContent = String(state.bookmarks.length); renderCategoryChips(); renderClusters(); renderArticles(); switchTab('feed');
+      document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      document.getElementById('brandHomeBtn').addEventListener('click', () => switchTab('feed'));
+      document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+      document.getElementById('searchInput').addEventListener('input', e => { state.search = e.target.value; renderArticles(); });
+      document.getElementById('regionSelect').addEventListener('change', e => { state.region = e.target.value; renderArticles(); });
+      document.getElementById('uniTypeSelect').addEventListener('change', e => { state.uniType = e.target.value; renderArticles(); });
+      document.getElementById('sortSelect').addEventListener('change', e => { state.sort = e.target.value; renderArticles(); });
+      document.getElementById('spotlightChungcheongBtn').addEventListener('click', () => { state.region = '충청'; document.getElementById('regionSelect').value = '충청'; renderArticles(); showToast('충청권 기사만 표시합니다.'); });
+      document.getElementById('resetFiltersTopBtn').addEventListener('click', resetAllFilters);
+      document.getElementById('emptyResetBtn').addEventListener('click', resetAllFilters);
+      document.getElementById('outletHealthFilter').addEventListener('change', e => { state.outletHealth = e.target.value; renderOutlets(); });
+      document.getElementById('outletRegionFilter').addEventListener('change', e => { state.outletRegion = e.target.value; renderOutlets(); });
+      document.getElementById('openReadingListBtn').addEventListener('click', () => { renderReadingDrawer(); const d = document.getElementById('readingDrawer'); d.classList.remove('hidden'); d.classList.add('flex'); });
+      document.getElementById('closeReadingDrawerBtn').addEventListener('click', () => { const d = document.getElementById('readingDrawer'); d.classList.add('hidden'); d.classList.remove('flex'); });
+      document.getElementById('exportReadingMdBtn').addEventListener('click', copyReadingListMarkdown);
+      document.getElementById('clearReadingBtn').addEventListener('click', () => { state.bookmarks = []; saveBookmarks(); document.getElementById('readingCountBadge').textContent = '0'; renderArticles(); renderReadingDrawer(); showToast('읽기 목록을 비웠습니다.'); });
+      const op = () => { const m = document.getElementById('policyModal'); m.classList.remove('hidden'); m.classList.add('flex'); };
+      document.getElementById('openPolicyBtn').addEventListener('click', op); document.getElementById('footerPolicyBtn').addEventListener('click', op);
+      document.getElementById('closePolicyModalBtn').addEventListener('click', () => closeModal('policyModal')); document.getElementById('policyConfirmBtn').addEventListener('click', () => closeModal('policyModal'));
+      document.getElementById('closeClusterModalBtn').addEventListener('click', () => closeModal('clusterModal')); document.getElementById('closeOutletModalBtn').addEventListener('click', () => closeModal('outletModal'));
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

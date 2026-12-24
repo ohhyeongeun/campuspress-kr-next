@@ -1,2 +1,29 @@
-# campuspress-kr-next
-Link-out campus journalism aggregator prototype inspired by campuspress.kr (Chungcheong spotlight, cross-university framing comparison, monthly digest charts, feed health tracker, localStorage reading list). MIT code / CC-BY-4.0 docs.
+# CampusPress Next — 대학언론 허브+ (Link-out Aggregator Prototype)
+
+> **[대학언론 허브 (`campuspress.kr`)](https://campuspress.kr/)**의 링크아웃·이슈 묶음·월간 브리핑·언론사 타임라인 구조를 기반으로 설계한 **비공식 단일 파일(`index.html`) 확장 프로토타입**입니다.
+
+## 저작권 · 출처 준수 원칙
+
+- **전문 비복제 (Link-out Only):** 각 대학언론의 기사 전문을 스크래핑하거나 복제·재배포하지 않으며, 제목·매체명·발행일·프레이밍 태그 및 `campuspress.kr` 원문 허브 링크만 제공합니다.
+- **원본 출처:** 실측 지표(기사 885,354건, 대학 232곳, 언론 501곳, 16개 시·도 대학 분포, 취재 달력, 경민학보 26주 지표, `/story/s2a52b703376f` 이슈 묶음)는 2026년 12월 24일 기준 [대학언론 허브](https://campuspress.kr/) (운영: 대학언론인 네트워크 · 대표자 손민기 · Instagram `@campuspress.kr`) 공개 페이지에서 확인했습니다.
+- **추가 참고 URL 안내:** `campus-news-monthly.artfulant2048.chatgpt.site`는 외부 크롤러 접근 차단(`opt-out`)으로 본문을 열람할 수 없어, 임의 재현 없이 **실측 `campuspress.kr` 데이터 및 시연용 예시 데이터**로 월간 다이제스트 탭을 구성하고 이를 UI에 명시했습니다.
+- **AI 요약 고지:** 월간 다이제스트의 추이 차트와 일부 언론사의 26주 시계열 그래프는 UI 시연용 예시 데이터입니다.
+
+## 주요 확장 기능
+
+1. **충청권(충북·청주·대전·충남·세종) 스포트라이트 및 대학 유형 필터** (`국공립`, `사립`, `과기원·특수`, `교육대`, `전문대`)
+2. **이슈 클러스터 프레이밍 나란히 비교 모달** (`/story/` 구조 확장: 현장 결의, 정족수 절차, 내부 충돌, 영문판 시각 등 태그 비교)
+3. **월간 다이제스트 탭** (월별 에디션 전환, 전국 16개 시·도 대학 등록 분포 실측 차트, 이슈 비중 추이 예시 차트)
+4. **언론사 디렉토리 & 피드 헬스 트래커** (정상 수집 / 발행 지연 / 수집 멈춤 상태 필터 및 26주 주별 리듬 모달)
+5. **취재 툴킷 & 달력** (2027 정시·등심위 일정 + 대학알리미·정보공개포털·KOSIS·공공데이터포털·국회 의안정보시스템·중앙선관위)
+6. **로컬 읽기 목록 (`localStorage`)** (로그인 없이 기사 저장 + Markdown 내보내기)
+
+## GitHub Pages 활성화 안내
+
+> 워크플로 파일(`.github/workflows/pages.yml`)은 권한 정책을 고려해 제외했습니다.  
+> 저장소에서 **`Settings → Pages → Deploy from a branch (main / /)`** 를 선택하면 즉시 공개 배포됩니다.
+
+## 라이선스
+
+- 소스코드 (`index.html`): **MIT License**
+- 문서 (`README.md`): **CC-BY-4.0**
